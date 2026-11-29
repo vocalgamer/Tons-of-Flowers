@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>はなころりん -Bloom Cube- — Prototype v0.22.14</title>
+<title>はなころりん -Bloom Cube- — Prototype v0.22.15</title>
 <!--
-  はなころりん -Bloom Cube-（旧 TONS OF FLOWERS）  Prototype v0.22.14（GDD v3.8準拠・2.5D・単一HTML）
+  はなころりん -Bloom Cube-（旧 TONS OF FLOWERS）  Prototype v0.22.15（GDD v3.8準拠・2.5D・単一HTML）
+  v0.22.15：つるはしも、こわせる 岩が なくなったら 時間が のこっていても しまう（スコップと おなじ。さいごの ひとふりが おわってから）。
   v0.22.14：おみせを 魚との 直接 こうかんに（コインと「うる」を やめた）。きまった 魚を きまった 数：アミ＝メダカ3・はちみつ＝みつばちドジョウ1・じょうろ＝フナ3・スコップ＝ヒメダカ2・つるはし＝アユ2・花どんぐり＝どんぐりハゼ1・大槌＝きんぎょ3／きせかえ：花びら＝はなびらベタ1・ハート＝しろコイ2・星＝ほしくずエンゼル1・スタンプハート＝デメキン2・音符＝ニジマス2・にじいろ＝にじいろ金魚1。いまの 数と とれる ところを 表示。庭の 面には 池が ないので 魚の とれる ところから「庭の 池」を はずした。英語などで 花率の「90%で クリア」が 日本語の ままだったのを 訳した。15言語。
   v0.22.13：おみせ（クリア画面の「おみせ」）。魚を うって コイン（★1＝2・★2＝5・★3＝15・★4＝50）。うっても すいそうの きろくは のこる（aquaSeen）。アイテムは 見つけた ことの ある ものだけ・1つずつ（つぎの ステージで つかえる）。きせかえ：あしあと（花びら・ハート・きらきら星）と スタンプ（ハート・音符・にじいろの わ）、1回 かえば ずっと、つけはずし できる。「もういちど」でも もちものを もちこす。15言語。
   v0.22.12：花の女王を ChatGPTの 新しい 絵に：女王戦は 黒い つぼみ（いじわる顔・花粉を はく ときは ぷはーっの 顔）。花で つつむと ひらきかけ（ふるえる）→ ぽんっと ゴージャスな 咲いた 女王に。エンディング・パレード・図鑑も 新しい 咲いた 女王。
@@ -4827,6 +4828,7 @@ function updateRocks(dt){
     else if(Math.hypot(t.i+.5-h.x,t.j+.5-h.y)<ROCKV.REACH){ S.rockGoal=null; h.goal=null; hitRock(t); }
     else if(!h.goal) S.rockGoal=null; }   // とちゅうで ほかの 場所を タップした
   if(S.pickT>0){ if(h.moving||S.swingT>0) S.pickT-=dt;   // 歩いている 間と ふっている 間だけ へる
+    if(!(S.swingT>0)&&!S.tiles.some(r=>r.some(breakable))) S.pickT=0;   // v0.22.15：こわせる 岩が なくなったら 時間が のこっていても しまう（スコップと おなじ）。さいごの ひとふりが おわってから
     if(S.pickT<=0){ S.pickT=0; S.pickCool=CFG.PICK_COOL; S.rockGoal=null; textFx(h.x,h.y,2,'つるはしを しまったよ','#7a5a48',1,2); } }
 }
 function spawnPick(){
@@ -5737,7 +5739,7 @@ const Ending={on:false,t:0,last:0,cb:null,
     }
   }
 };
-const VERSION='v0.22.14';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
+const VERSION='v0.22.15';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
 const H2ok=()=>HANA_SPR.ok&&!!HANA_SPR.img;
 
 // オープニング：花で かざった 木の かんばんに、花が さくと 1文字ずつ「Tons of Flowers」が あらわれる（約9秒）
