@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>はなコロ -Bloom Cube- — Prototype v0.25.1</title>
+<title>はなコロ -Bloom Cube- — Prototype v0.25.2</title>
 <!--
-  はなコロ -Bloom Cube-（旧 はなころりん／TONS OF FLOWERS）  Prototype v0.25.1（GDD v3.8準拠・2.5D・単一HTML）
+  はなコロ -Bloom Cube-（旧 はなころりん／TONS OF FLOWERS）  Prototype v0.25.2（GDD v3.8準拠・2.5D・単一HTML）
+  v0.25.2：Cubeの 性格（こうきしん・おくびょう・むれずき・花ずき・花ぎらい）を 廃止。ぜんぶ のんびり。顔の 表情は のこし、こまり顔は 黒い花粉や 女王が ちかい ときに。
   v0.25.1：「はな」を「花」に そろえた（花ずかん・花びらベタ・花ずき・花ぎらい。タイトルの はなコロは そのまま）。あそんで いる とちゅうでも 左上の 本（花ずかん）と 魚（すいそう）の ボタンで ひらける（ひらいて いる 間は とまる。魚の ボタンには つかまえた しゅるいの かず）。すいそうも 花ずかんと 同じ 作りに：カードを おすと 1ぴきずつの ページ（大きな 絵・めずらしさ・いる ところ・すいそうに いる かず・こうかんに つかえる もの、◀▶で めくる）。15言語。
   v0.25.0：おみせを 小さな 子でも わかるように：こうかん できる ものは みどりの わく＋「こうかん できる！」リボン＋大きな ピンクの「こうかん する！」ボタン。たりない ものは グレーで「あと Nひき たりない」（ボタンは 出さない）。もってる ものは「もってる ✓」。いる 魚は かず ぶん 絵で ならべ、もって いない ぶんは うすい かげ。こうかん できる ものを 上に ならべる。タブと クリア画面の おみせボタンに こうかん できる かずの しるし。15言語。
   v0.24.3：バグ修正：花どんぐり（や 大槌）を もっていると、アイテムの まどが 出ない ことが あった（かずを 数字で もつので「出す？」の はんていが true/false に ならなかった。はちみつなど ほかの アイテムが 先に あると 出ていた）。かならず true/false で はんていする。
@@ -1350,7 +1351,7 @@ function rolledOri(o,d){
 function makeCube(i,j){
   const F=S.flags, first=S.blooms===0&&S.cubes.length===0;
   let pers='calm';
-  if(!first&&F.pers.length&&CFG.CURIOUS_EVERY.includes(S.nextId%5)) pers=F.pers[Math.floor(Math.random()*F.pers.length)];   // 約4割が 性格もち
+  /* v0.25.2：性格は 廃止（ぜんぶ のんびり）。顔の 表情は のこす */
   let color='green';
   if(S.forceRainbow){ color='rainbow'; S.forceRainbow=false; }
   else if(F.colors&&!first){ const r=Math.random(); if(r<F.rainbow) color='rainbow'; else if(r<.55) color=['red','blue','yellow','purple'][Math.floor(Math.random()*4)]; }
@@ -1393,7 +1394,7 @@ function cubeFree(i,j,c){ const t=tileAt(i,j), u=S.uribo; return !!t&&t.type==='
 const hanaOn=(i,j)=>Math.floor(S.hana.x)===i&&Math.floor(S.hana.y)===j;
 function cubeCanEnter(i,j,c){ return cubeFree(i,j,c)&&!hanaOn(i,j); }
 // Cubeの転がる方向は基本ランダム。軽い傾向として、たねの面が上に来る方向・花のない場所を少し選びやすい。
-// 性格「好奇心」のCubeは、Hanaのいる方へ近づきやすい。プレイヤーがCubeを直接動かすことはできない。
+// プレイヤーがCubeを直接動かすことはできない（v0.25.2 性格は 廃止）。
 const ROLL_LATE={TOP:.3, NEXT:.06};   // v0.22.17：のこりの 未開花面が すくない ときの 上のせ（1段 ごと）
 function chooseRoll(c){
   if(honeyLick(c)&&Math.random()<HONEY.STAY){ c.emoteT=1; return null; }   // v0.19.7：はちみつを なめている（うごかない）
@@ -1411,11 +1412,6 @@ function chooseRoll(c){
     if(bigAt(ni,nj)) w*=0.12;
     const ts=tileAt(ni,nj).state; w*= ts===0?3: ts===1?1.8:1;   // まだ花のない場所へ向かいやすい
     let near=false;
-    if(c.curious){ const d1=Math.hypot(ni+.5-h.x,nj+.5-h.y); if(d0>1.6){ if(d1<d0){ w*=3.5; near=true; } } else if(d1>1.9) w*=.3; }
-    else if(c.pers==='shy'){ const d1=Math.hypot(ni+.5-h.x,nj+.5-h.y); if(d0<2.8){ if(d1>d0){ w*=3.5; near=true; } else w*=.25; } }
-    else if(c.pers==='herd'){ const o=nearestCube(c); if(o){ const e0=Math.hypot(c.i-o.i,c.j-o.j), e1=Math.hypot(ni-o.i,nj-o.j); if(e0>1.5&&e1<e0){ w*=3; near=true; } } }
-    else if(c.pers==='flowerlove'){ if(ts===2){ w*=4; near=true; } }
-    else if(c.pers==='flowerhate'){ if(ts===2) w*=.2; else if(ts===0){ w*=1.8; near=true; } }
     { const wp=S.wind&&S.wind.phase; if(wp==='gust'||wp==='warn'){ if(d===S.wind.dir) w*=wp==='gust'?3.5:2.6; else if(d===DIRS[S.wind.dir].opp) w*=.4; } }   // かぜ：ふいている 間は かざしもへ ころがりやすい（とっぷうは もっと）
     for(const p of S.pollen) if(Math.hypot(ni+.5-p.x,nj+.5-p.y)<1.3) w*=.25;           // 黒い花粉は こわい
     const Q=S.queen; if(Q&&!Q.pure){ const q0=Math.hypot(c.i-Q.i-.5,c.j-Q.j-.5), q1=Math.hypot(ni-Q.i-.5,nj-Q.j-.5); if(q0<3.4&&q1<q0) w*=.4; }   // 女王も こわい
@@ -2030,7 +2026,6 @@ function introCube(c){
   const p=cubePos(c), say=(key,txt,col)=>{ if(S.told[key]) return; S.told[key]=1; textFx(p.x,p.y,2.7+(c.giant?.4:0),txt,col,1.05,3); };
   if(c.giant) say('giant','大きな Cube！ 1つの面に 3回 スタンプ','#c2355f');
   else if(c.color!=='green') say('col_'+c.color,COLOR_INFO[c.color].n+'Cube：'+COLOR_INFO[c.color].d,'#b06a00');
-  else if(c.pers!=='calm') say('pers_'+c.pers,PERS_INFO[c.pers].g+' '+PERS_INFO[c.pers].d,PERS_INFO[c.pers].col);
   else if(c.attr.some(a=>a)) say('attr','マークの 面を さいごに スタンプして さかせると とくべつな ちから！','#4f7fd6');
 }
 // 属性面の ちから（GDD 17）：マークの 面を 最後の スタンプで さかせたときに でる
@@ -4537,7 +4532,8 @@ function drawCubeChar(g,x,y,k,o={}){ if(!(k>0)) return; const c=CC_TMP, t=o.t||0
 // きらっ（4つの 角の ほし）
 function starSp(g,x,y,r,col,a){ if(!(r>0)||!(a>0)) return; g.save(); g.globalAlpha*=Math.min(1,a); g.fillStyle=col; g.beginPath(); g.moveTo(x,y-r); g.quadraticCurveTo(x,y,x+r,y); g.quadraticCurveTo(x,y,x,y+r); g.quadraticCurveTo(x,y,x-r,y); g.quadraticCurveTo(x,y,x,y-r); g.fill(); g.restore(); }
 function cubeMood(c){ if(c.shake>0) return 2; if(grownCount(c)===5) return 5; if(c.emoteT>0) return 1;
-  if(c.pers==='shy'&&S.hana&&Math.hypot(c.i+.5-S.hana.x,c.j+.5-S.hana.y)<2.2) return 4;
+  if(S.pollen.some(p=>Math.hypot(c.i+.5-p.x,c.j+.5-p.y)<1.8)) return 4;   /* v0.25.2：こまり顔は 黒い花粉や 女王が ちかい とき（もとは おくびょうな 性格） */
+  { const Q=S.queen; if(Q&&!Q.pure&&Math.hypot(c.i-Q.i-.5,c.j-Q.j-.5)<3) return 4; }
   if(c.landT>14) return 3; return 0; }
 function drawFacePlain(g,c,id,PB,PI,brt,pop,pulse,time,isTop){
   const grown=c.grown[id], a=c.attr[id];
@@ -5859,7 +5855,7 @@ const UI={
     if(!c){ line('','Cubeを '+T+'すると、その Cubeの せつめいが でるよ'); return; }
     if(c.giant) line('★','1つの面に 3回 スタンプ。さくと 巨大な ひまわり','#c2355f');
     if(c.color!=='green') line('●',COLOR_INFO[c.color].d,'#b06a00');
-    const P=PERS_INFO[c.pers]; line(P?P.g:'・',(P?P.n+'：'+P.d:'のんびり：じぶんの ペースで ころがる'),P?P.col:'#7a6a5a');
+    const P=null;
     for(const a of new Set(c.attr.filter(x=>x))){ const d=line('',ATTR_INFO[a]+'の マーク：さいごに スタンプして さかせると '+ATTR_DESC[a]); const cv=document.createElement('canvas'); cv.width=32; cv.height=32; drawAttrIcon(cv.getContext('2d'),a,16,16,12); d.replaceChild(cv,d.firstChild); }
     if(!c.giant&&c.color==='green'&&!P&&!c.attr.some(x=>x)) line('','ふつうの Cube。6つの面を ぜんぶ 花に しよう');
   },
@@ -6255,7 +6251,7 @@ const Ending={on:false,t:0,last:0,cb:null,
     }
   }
 };
-const VERSION='v0.25.1';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
+const VERSION='v0.25.2';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
 const H2ok=()=>HANA_SPR.ok&&!!HANA_SPR.img;
 
 // オープニング：花で かざった 木の かんばんに、花が さくと 1文字ずつ「Tons of Flowers」が あらわれる（約9秒）
