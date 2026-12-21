@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>はなコロ -Bloom Cube- — Prototype v0.25.2</title>
+<title>はなコロ -Bloom Cube- — Prototype v0.25.3</title>
 <!--
-  はなコロ -Bloom Cube-（旧 はなころりん／TONS OF FLOWERS）  Prototype v0.25.2（GDD v3.8準拠・2.5D・単一HTML）
+  はなコロ -Bloom Cube-（旧 はなころりん／TONS OF FLOWERS）  Prototype v0.25.3（GDD v3.8準拠・2.5D・単一HTML）
+  v0.25.3：ひみつの花壇の 球根を「？」の ふだ から 大きな とじた つぼみ に。まわりが 花に なるほど ふくらんで ひかり、ひらきかける（文字なしで わかるように）。
   v0.25.2：Cubeの 性格（こうきしん・おくびょう・むれずき・花ずき・花ぎらい）を 廃止。ぜんぶ のんびり。顔の 表情は のこし、こまり顔は 黒い花粉や 女王が ちかい ときに。
   v0.25.1：「はな」を「花」に そろえた（花ずかん・花びらベタ・花ずき・花ぎらい。タイトルの はなコロは そのまま）。あそんで いる とちゅうでも 左上の 本（花ずかん）と 魚（すいそう）の ボタンで ひらける（ひらいて いる 間は とまる。魚の ボタンには つかまえた しゅるいの かず）。すいそうも 花ずかんと 同じ 作りに：カードを おすと 1ぴきずつの ページ（大きな 絵・めずらしさ・いる ところ・すいそうに いる かず・こうかんに つかえる もの、◀▶で めくる）。15言語。
   v0.25.0：おみせを 小さな 子でも わかるように：こうかん できる ものは みどりの わく＋「こうかん できる！」リボン＋大きな ピンクの「こうかん する！」ボタン。たりない ものは グレーで「あと Nひき たりない」（ボタンは 出さない）。もってる ものは「もってる ✓」。いる 魚は かず ぶん 絵で ならべ、もって いない ぶんは うすい かげ。こうかん できる ものを 上に ならべる。タブと クリア画面の おみせボタンに こうかん できる かずの しるし。15言語。
@@ -2293,8 +2294,35 @@ function updateWarm(dt){
     else if((S.told.warm|0)<3){ S.told.warm=(S.told.warm|0)+1; textFx(q.x,q.y,1.9,'あったかい！ 面が さいたよ','#d9773a',1.05,2); }
   }
 }
-// 球根（まだ さいて いない）：土の もりあがり・小さな め・「？」の ふだ
+// v0.25.3：球根（まだ さいて いない）＝花壇の まんなかに 大きな とじた つぼみ。まわりが 花に なるほど ふくらみ・ひかりが つよく なる（文字なしで「まわりを さかせると ひらく」と わかる）
+function bulbNear(t){ let n=0; for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const o=tileAt(t.i+di,t.j+dj); if(o&&o.type==='ground'&&o.state===2) n++; } return n/8; }
+function drawBulbBud(b,time){
+  const t=b.t, p=iso(t.i+.5,t.j+.5), k=bulbNear(t), sc=1.1+.3*k, sw=Math.sin(time*1.1+t.i*1.7)*.045;
+  const see=hidesChar(t.i+.5,t.j+.5,1.6,1.1)?.5:1;
+  ctx.save(); ctx.globalAlpha*=see;
+  ctx.fillStyle='rgba(60,40,30,.22)'; ctx.beginPath(); ctx.ellipse(p.x,p.y,13,5,0,0,7); ctx.fill();   // かげ
+  ctx.fillStyle='#8a5a3c'; ctx.beginPath(); ctx.ellipse(p.x,p.y,11,4.5,0,Math.PI,0); ctx.fill();
+  ctx.fillStyle='#a8724c'; ctx.beginPath(); ctx.ellipse(p.x,p.y-1,9,3.4,0,0,7); ctx.fill();
+  ctx.translate(p.x,p.y-1); ctx.rotate(sw); ctx.scale(sc,sc);
+  const gl=.5+.5*Math.sin(time*2.3);   // ゆっくり（約2.7秒）
+  const R=ctx.createRadialGradient(0,-40,2,0,-40,30); R.addColorStop(0,`rgba(255,226,120,${.38+.4*k+.1*gl})`); R.addColorStop(.55,`rgba(255,226,120,${.14+.2*k})`); R.addColorStop(1,'rgba(255,226,120,0)');
+  ctx.fillStyle=R; ctx.beginPath(); ctx.arc(0,-40,30,0,7); ctx.fill();
+  ctx.strokeStyle='#3f8f45'; ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(-2,-16,0,-28); ctx.stroke();   // くき
+  ctx.fillStyle='#62b85a'; ctx.strokeStyle='#3f8f45'; ctx.lineWidth=1;
+  for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(0,-6-(s>0?5:0)); ctx.quadraticCurveTo(s*13,-12-(s>0?5:0),s*15,-20-(s>0?4:0)); ctx.quadraticCurveTo(s*5,-14-(s>0?5:0),0,-6-(s>0?5:0)); ctx.fill(); ctx.stroke(); }   // は
+  const op=k*.7;   // ほんの すこし ひらきかける
+  if(k>0){ ctx.fillStyle='#ffd34d'; ctx.strokeStyle='#d99a1e'; ctx.lineWidth=1; ctx.beginPath(); ctx.ellipse(0,-42,2.5+5*k,8+3*k,0,0,7); ctx.fill(); ctx.stroke(); }   /* なかの 金いろが のぞく */
+  for(const s of [-1,1]){ ctx.save(); ctx.translate(0,-30); ctx.rotate(s*op*.5);
+    const G=ctx.createLinearGradient(0,0,0,-22); G.addColorStop(0,'#8a5ad8'); G.addColorStop(.6,'#c9a8f5'); G.addColorStop(1,'#fff1b8');
+    ctx.fillStyle=G; ctx.strokeStyle='#5f3aa8'; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(s*10,-3,s*9,-16,0,-23); ctx.bezierCurveTo(s*2,-14,s*1,-6,0,0); ctx.fill(); ctx.stroke(); ctx.restore(); }   // 花びら（とじて いる）
+  ctx.fillStyle='#4fa24a'; ctx.strokeStyle='#2f7a35'; ctx.lineWidth=1;
+  for(const s of [-1,0,1]){ ctx.beginPath(); ctx.moveTo(s*2,-28); ctx.quadraticCurveTo(s*9-(s?0:0),-31,s*5,-40+(s?0:-1)); ctx.quadraticCurveTo(s*2,-33,0,-29); ctx.fill(); ctx.stroke(); }   // がく
+  ctx.restore();
+  for(let q=0;q<4;q++){ const an=time*.6+q*Math.PI/2+t.i, rr=(17+3*k)*sc, x=p.x+Math.cos(an)*rr, y=p.y-1-40*sc+Math.sin(an)*rr*.55, r=2.6+2*k;   /* つぼみの まわりを ゆっくり まわる 金の きらきら（ふちどり つき） */
+    starSp(ctx,x,y,r+1.2,'#b07a12',.8*see); starSp(ctx,x,y,r,'#ffe066',see); }
+}
 function drawBulbs(time){
+  return;   /* v0.25.3：つぼみは おくゆき順の items（k:'bulb'）で えがく */
   for(const b of S.bulbs){ if(b.open) continue; const p=iso(b.t.i+.5,b.t.j+.5), k=.5+.5*Math.sin(time*2.4+b.t.i);
     ctx.fillStyle='#8a5a3c'; ctx.beginPath(); ctx.ellipse(p.x,p.y,13,5.5,0,Math.PI,0); ctx.fill();
     ctx.fillStyle='#a8724c'; ctx.beginPath(); ctx.ellipse(p.x,p.y-1,11,4,0,0,7); ctx.fill();
@@ -5565,6 +5593,7 @@ function render(){
   if(S.mole){ const m=S.mole; const hd=m.mode==='pop'?{x:m.px,y:m.py}:moleHead(); items.push({d:hd.x+hd.y+.05,k:'mole',hd}); }
   if(S.uribo) items.push({d:S.uribo.x+S.uribo.y,k:'uribo'});
   for(const b of S.bigFlowers) items.push({d:b.i+b.j+1,k:'b',b});
+  if(S.bulbs) for(const b of S.bulbs) if(!b.open) items.push({d:b.t.i+b.t.j+1,k:'bulb',b});   /* v0.25.3 */
   for(const c of S.cubes){ const p=cubePos(c); items.push({d:p.x+p.y+.05,k:'c',c}); }
   items.push({d:S.hana.x+S.hana.y,k:'h'});
   for(const p of S.fx.deco||[]) if(p.tr) items.push({d:p.x+p.y,k:'deco',p});   // v0.23.4：あしあとは おくゆき順（Hanaの 手前に こない）
@@ -5616,6 +5645,7 @@ function render(){
     else if(it.k==='mole') withAlpha(moleAlpha(it.hd),()=>drawMole(it.hd,time));
     else if(it.k==='uribo') withAlpha(uriAlpha(S.uribo),()=>drawUribo(time));
     else if(it.k==='b') drawBigFlower(it.b,time);
+    else if(it.k==='bulb') drawBulbBud(it.b,time);
     else if(it.k==='c'){ const A=armInfo(it.c)||[]; for(const a of A) if(!a.front) drawArm(a); geo.set(it.c,drawCube(it.c,time)); for(const a of A) if(a.front) drawArm(a); }
     else { drawHanaAura(time); const bk=hanaHand().behind; if(bk) drawHanaTools(time); drawHana(time); if(!bk) drawHanaTools(time); }   // v0.20.11：後ろむきは 道具が 体の むこう
   }
@@ -6251,7 +6281,7 @@ const Ending={on:false,t:0,last:0,cb:null,
     }
   }
 };
-const VERSION='v0.25.2';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
+const VERSION='v0.25.3';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
 const H2ok=()=>HANA_SPR.ok&&!!HANA_SPR.img;
 
 // オープニング：花で かざった 木の かんばんに、花が さくと 1文字ずつ「Tons of Flowers」が あらわれる（約9秒）
