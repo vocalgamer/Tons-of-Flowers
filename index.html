@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>はなコロ -Bloom Cube- — Prototype v0.25.8</title>
+<title>はなコロ -Bloom Cube- — Prototype v0.25.9</title>
 <!--
-  はなコロ -Bloom Cube-（旧 はなころりん／TONS OF FLOWERS）  Prototype v0.25.8（GDD v3.8準拠・2.5D・単一HTML）
+  はなコロ -Bloom Cube-（旧 はなころりん／TONS OF FLOWERS）  Prototype v0.25.9（GDD v3.8準拠・2.5D・単一HTML）
+  v0.25.9：星降る原っぱで かってに クリアされる 不具合を なおした（ながれぼしが つぼみを 花に する とき「さいごは Cubeで」の きまりを 見て いなかった）。月あかりの花畑の 月あかりも 同じ 不具合が あったので なおした。
   v0.25.8：わたげ・たねの ふうせん（4色）・たねぶくろを ChatGPTの 絵に（よみこめない ときは これまでの プログラムの 絵）。
   v0.25.7：風の しかけ：とっぷうに のって たんぽぽの わたげ（Hanaで さわると その場に 花＋まわりに つぼみ）と たねの ふうせん（タップで われて めずらしい花）が とんで くる。風車に さわると Hanaの はんたいがわへ とっぷうを よべる（15びょう ひとやすみ、ゲージ／金の きらきら）。
   v0.25.6：花ずかんの ページの「ノートに もどる」を「いちらんに もどる」に（すいそうと おなじ。ノートは むかしの 押し花ノートの なごり）。
@@ -5654,7 +5655,7 @@ function updateMoon(dt){
   if(!STAGE.moon||S.cleared) return;
   S.moonT=(S.moonT||0)+dt; S.moonGrow=(S.moonGrow||0)-dt; if(S.moonGrow>0) return; S.moonGrow=MOON.EVERY;
   const m=moonPos(S.time), L=[]; for(const r of S.tiles) for(const t of r) if(t.type==='ground'&&t.state===1&&!t.mole&&Math.hypot(t.i+.5-m.x,t.j+.5-m.y)<MOON.R) L.push(t);
-  if(!L.length) return; const t=L[Math.floor(Math.random()*L.length)]; setTile(t,2); ringFx(t.i+.5,t.j+.5,'#fff6c8',.6); petalFx(t.i+.5,t.j+.5,.3,5,.8);
+  if(!L.length||!autoOK()) return; const t=L[Math.floor(Math.random()*L.length)]; setTile(t,2); ringFx(t.i+.5,t.j+.5,'#fff6c8',.6);   /* v0.25.9：月あかりも 90%の 手前で とまる */ petalFx(t.i+.5,t.j+.5,.3,5,.8);
   if((S.told.moon|0)<2){ S.told.moon=(S.told.moon|0)+1; textFx(t.i+.5,t.j+.5,2,'月あかりで めを さました！','#c8b860',1.05,2); }
 }
 function drawMoonlight(time){
@@ -5674,7 +5675,7 @@ function updateFalls(dt){
     const L=[]; for(const row of S.tiles) for(const t of row) if(t.type==='ground'&&!t.hard&&t.state<2&&!cubeAt(t.i,t.j)) L.push(t);
     if(L.length){ const t=L[Math.floor(Math.random()*L.length)]; S.falls.push({x:t.i+.5,y:t.j+.5,t:0,max:.9,tile:t}); } }
   for(const f of S.falls){ f.t+=dt; if(f.t>=f.max&&!f.done){ f.done=true; const t=f.tile;
-    if(t.state<2&&!t.hard&&!t.mole) setTile(t,t.state+1);
+    if(t.state<2&&!t.hard&&!t.mole&&(t.state===0||autoOK())) setTile(t,t.state+1);   /* v0.25.9：つぼみ→花は 90%の 手前で とまる（ながれぼしで かってに クリアしない） */
     ringFx(f.x,f.y,'#fff3a8',1.1); petalFx(f.x,f.y,.4,8,1.2); Sfx.flutter&&Sfx.flutter();
     if((S.told.fall|0)<2){ S.told.fall=(S.told.fall|0)+1; textFx(f.x,f.y,2,'ながれぼし！','#e0b400'); } } }
   S.falls=S.falls.filter(f=>!f.done);
@@ -6412,7 +6413,7 @@ const Ending={on:false,t:0,last:0,cb:null,
     }
   }
 };
-const VERSION='v0.25.8';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
+const VERSION='v0.25.9';   // オープニングの「クリックしてね」の 右下に 出す（更新のたびに ここと <title>・先頭の コメントを 変える）
 const H2ok=()=>HANA_SPR.ok&&!!HANA_SPR.img;
 
 // オープニング：花で かざった 木の かんばんに、花が さくと 1文字ずつ「Tons of Flowers」が あらわれる（約9秒）
